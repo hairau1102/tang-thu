@@ -1,0 +1,73 @@
+
+name: Build Tang Thu APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cai Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Tao cau hinh Capacitor
+        run: |
+          cat > package.json <<'EOF'
+          {
+            "name": "tang-thu",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^7.0.0",
+              "@capacitor/android": "^7.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.0.0"
+            }
+          }
+          EOF
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.hairau.tangthu",
+            "appName": "Tàng Thư",
+            "webDir": "www"
+          }
+          EOF
+
+          npm install --no-audit --no-fund
+
+      - name: Chuan bi ung dung
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap add android
+          npx cap sync android
+
+      - name: Bien dich APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Xuat file APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tang-Thu-Offline-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
