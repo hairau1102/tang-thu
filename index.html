@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171817">
+<title>Tàng Thư</title>
+<style>
+:root {
+  --bg:#111311; --panel:#1c201d; --text:#eeeadd;
+  --muted:#9b9b90; --accent:#c6a56b; --line:#343832;
+}
+body.light {
+  --bg:#f4f0e7; --panel:#fffdf7; --text:#292820;
+  --muted:#777365; --accent:#98713b; --line:#e1dbcd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:system-ui,-apple-system,sans-serif;transition:.2s}
+header{padding:24px 20px 18px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:29px;letter-spacing:2px;color:var(--accent)}
+.sub{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:2px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);
+color:var(--text);padding:11px 15px;border-radius:12px;font-size:14px}
+button:active{opacity:.7}
+main{padding:22px 18px 100px;max-width:750px;margin:auto}
+h2{font-family:Georgia,serif;font-size:23px;font-weight:500;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:9px;margin:20px 0;flex-wrap:wrap}
+.primary{background:var(--accent);color:#17150f;border:0;font-weight:650}
+.search{width:100%;padding:14px;background:var(--panel);
+border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:15px}
+.stats{display:flex;gap:12px;margin:20px 0}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);
+border-radius:13px;padding:14px}
+.stat strong{display:block;font-size:22px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.book{background:var(--panel);border:1px solid var(--line);
+border-radius:14px;overflow:hidden;min-width:0}
+.cover{height:145px;background:linear-gradient(145deg,#514331,#171c19);
+display:flex;align-items:center;justify-content:center;color:#d9bc82;
+font-family:Georgia,serif;font-size:34px}
+.bookinfo{padding:12px}
+.bookname{font-family:Georgia,serif;font-size:16px;
+overflow-wrap:anywhere;margin-bottom:6px}
+.booktype{font-size:11px;color:var(--muted)}
+.bookactions{display:flex;gap:6px;margin-top:12px}
+.bookactions button{padding:8px;font-size:12px;flex:1}
+.empty{grid-column:1/-1;text-align:center;padding:42px 15px;
+border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
+.empty .symbol{font-size:42px;color:var(--accent);margin-bottom:10px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--panel);
+border-top:1px solid var(--line);padding:13px;text-align:center;
+color:var(--muted);font-size:12px}
+#reader{display:none;position:fixed;inset:0;background:var(--bg);
+z-index:5;overflow:auto}
+.readerhead{position:sticky;top:0;background:var(--panel);
+padding:12px;display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid var(--line);gap:8px}
+#reading{padding:24px 20px 80px;max-width:750px;margin:auto;
+font-family:Georgia,serif;font-size:19px;line-height:1.9;
+white-space:pre-wrap;overflow-wrap:anywhere}
+#reading iframe{width:100%;height:75vh;border:0;background:white}
+#reading .epubbox{font-family:system-ui;font-size:15px}
+#file{display:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <div class="logo">TÀNG THƯ</div>
+   <div class="sub">THƯ VIỆN CỦA RIÊNG BẠN</div>
+  </div>
+  <button onclick="toggleTheme()" id="themeBtn">☀️ / 🌙</button>
+ </div>
+</header>
+
+<main>
+ <h2>Thư viện của tôi</h2>
+ <div class="muted">Nơi lưu giữ những câu chuyện bạn yêu thích.</div>
+
+ <div class="toolbar">
+  <button class="primary" onclick="document.getElementById('file').click()">＋ Thêm truyện</button>
+  <button onclick="document.getElementById('folder').click()">▤ Nhập thư mục</button>
+ </div>
+ <input id="file" type="file" accept=".txt,.html,.htm,.pdf,.epub" multiple>
+ <input id="folder" type="file" webkitdirectory multiple>
+
+ <input class="search" id="search" placeholder="⌕  Tìm kiếm truyện..." oninput="renderBooks()">
+
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>Truyện đã lưu</span></div>
+  <div class="stat"><strong id="formats">0</strong><span>Định dạng</span></div>
+ </div>
+
+ <h2>Kho truyện</h2>
+ <div class="books" id="books">
+  <div class="empty">
+   <div class="symbol">♧</div>
+   <div>Thư viện đang chờ những câu chuyện đầu tiên.</div>
+   <p>Hãy nhấn Thêm truyện để bắt đầu.</p>
+  </div>
+ </div>
+</main>
+
+<div id="reader">
+ <div class="readerhead">
+  <button onclick="closeReader()">← Thư viện</button>
+  <strong id="readerTitle">Đang đọc</strong>
+  <button onclick="changeFont(1)">A+</button>
+ </div>
+ <div id="reading"></div>
+</div>
+
+<footer>TÀNG THƯ · Đọc những điều mình yêu</footer>
+
+<script>
+const DB_NAME="TangThuDB";
+let db, fontSize=19, books=[];
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{
+   req.result.createObjectStore("books",{keyPath:"id"});
+  };
+  req.onsuccess=()=>{db=req.result;resolve()};
+  req.onerror=()=>reject(req.error);
+ });
+}
+function allBooks(){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction("books").objectStore("books").getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+function saveBook(book){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction("books","readwrite")
+  .objectStore("books").put(book);
+  req.onsuccess=resolve;
+  req.onerror=()=>reject(req.error);
+ });
+}
+function deleteBook(id){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction("books","readwrite")
+  .objectStore("books").delete(id);
+  req.onsuccess=resolve;
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function importFiles(files){
+ for(const file of files){
+  const ext=file.name.split(".").pop().toLowerCase();
+  if(!["txt","html","htm","pdf","epub"].includes(ext))continue;
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2);
+  await saveBook({
+   id,name:file.name.replace(/\.[^.]+$/,""),
+   type:ext,blob:file,added:Date.now()
+  });
+ }
+ await renderBooks();
+ alert("Đã nhập truyện vào Tàng Thư!");
+}
+document.getElementById("file").onchange=e=>{
+ importFiles(e.target.files);e.target.value="";
+};
+document.getElementById("folder").onchange=e=>{
+ importFiles(e.target.files);e.target.value="";
+};
+
+async function renderBooks(){
+ books=await allBooks();
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=books.filter(b=>b.name.toLowerCase().includes(q));
+ document.getElementById("total").textContent=books.length;
+ document.getElementById("formats").textContent=
+ new Set(books.map(b=>b.type)).size;
+ const area=document.getElementById("books");
+ if(!filtered.length){
+  area.innerHTML='<div class="empty"><div class="symbol">♧</div>Chưa có truyện phù hợp.</div>';
+  return;
+ }
+ area.innerHTML=filtered.map(b=>`
+  <div class="book">
+   <div class="cover">❦</div>
+   <div class="bookinfo">
+    <div class="bookname">${escapeHTML(b.name)}</div>
+    <div class="booktype">${b.type.toUpperCase()}</div>
+    <div class="bookactions">
+     <button onclick="openBook('${b.id}')">Đọc</button>
+     <button onclick="removeBook('${b.id}')">Xóa</button>
+    </div>
+   </div>
+  </div>`).join("");
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+async function openBook(id){
+ const b=books.find(x=>x.id===id);
+ if(!b)return;
+ document.getElementById("reader").style.display="block";
+ document.getElementById("readerTitle").textContent=b.name;
+ const area=document.getElementById("reading");
+ area.innerHTML="";
+ if(b.type==="txt"||b.type==="html"||b.type==="htm"){
+  const text=await b.blob.text();
+  if(b.type==="txt")area.textContent=text;
+  else area.innerHTML=text;
+ }else if(b.type==="pdf"){
+  const url=URL.createObjectURL(b.blob);
+  area.innerHTML="";
+  const frame=document.createElement("iframe");
+  frame.src=url;
+  area.appendChild(frame);
+ }else if(b.type==="epub"){
+  area.innerHTML='<div class="epubbox">EPUB đã được lưu trong thư viện. Trình đọc EPUB sẽ được tích hợp ở bước tiếp theo.</div>';
+ }
+}
+async function removeBook(id){
+ if(!confirm("Bạn có chắc muốn xóa truyện này?"))return;
+ await deleteBook(id);
+ renderBooks();
+}
+function closeReader(){
+ document.getElementById("reader").style.display="none";
+}
+function changeFont(n){
+ fontSize=Math.max(14,Math.min(32,fontSize+n));
+ document.getElementById("reading").style.fontSize=fontSize+"px";
+}
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("tangthu-theme",
+ document.body.classList.contains("light")?"light":"dark");
+}
+if(localStorage.getItem("tangthu-theme")==="light")
+ document.body.classList.add("light");
+
+(async()=>{
+ try{await openDB();await renderBooks();}
+ catch(e){alert("Không thể khởi tạo thư viện. Hãy tải lại trang.");}
+})();
+</script>
+</body>
+</html>
