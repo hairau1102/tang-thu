@@ -66,6 +66,24 @@ white-space:pre-wrap;overflow-wrap:anywhere}
 #reading iframe{width:100%;height:75vh;border:0;background:white}
 #reading .epubbox{font-family:system-ui;font-size:15px}
 #file{display:none}
+  .toc-panel{
+ position:fixed;inset:0;background:var(--bg);
+ z-index:20;display:none;overflow:auto;padding:20px;
+}
+.toc-panel h2{color:var(--accent)}
+.toc-item{
+ display:block;width:100%;text-align:left;
+ margin:8px 0;padding:13px;
+}
+.toc-search{
+ width:100%;padding:13px;margin:12px 0;
+ background:var(--panel);color:var(--text);
+ border:1px solid var(--line);border-radius:10px;
+}
+.bookmark-item{
+ background:var(--panel);padding:12px;
+ border-radius:10px;margin:8px 0;
+}
 </style>
 </head>
 <body>
@@ -110,12 +128,23 @@ white-space:pre-wrap;overflow-wrap:anywhere}
 <div id="reader">
  <div class="readerhead">
   <button onclick="closeReader()">← Thư viện</button>
-  <strong id="readerTitle">Đang đọc</strong>
-  <button onclick="changeFont(1)">A+</button>
+<strong id="readerTitle">Đang đọc</strong>
+<button onclick="showTOC()">Mục lục</button>
+<button onclick="addBookmark()">🔖 Đánh dấu</button>
+<button onclick="changeFont(1)">A+</button>
  </div>
  <div id="reading"></div>
 </div>
-
+<div id="tocPanel" class="toc-panel">
+  <button onclick="closeTOC()">← Quay lại</button>
+  <h2>Mục lục truyện</h2>
+  <input id="tocSearch" class="toc-search"
+    placeholder="Tìm chương..."
+    oninput="filterTOC()">
+  <div id="tocList"></div>
+  <h2>Đánh dấu</h2>
+  <div id="bookmarkList"></div>
+</div>
 <footer>TÀNG THƯ · Đọc những điều mình yêu</footer>
 
 <script>
@@ -236,6 +265,136 @@ async function openBook(id){
    },500);
   };
 }
+  
+let currentTOC=[];
+
+function getChapterPattern(){
+ return /^(?:\s*(?:Quyển|卷)\s*[\d０-９IVXLCDM]+.*|[\s　]*(?:Chương|章|第)\s*[\d０-９IVXLCDM一二三四五六七八九十百千]+.*|[\s　]*第[\d０-９一二三四五六七八九十百千]+章.*)$/gim;
+}
+
+async function showTOC(){
+ const b=books.find(x=>x.id===currentBookId);
+ if(!b)return;
+
+ if(b.type!=="txt"){
+  alert("Mục lục tự động hiện hỗ trợ truyện TXT.");
+  return;
+ }
+
+ const text=await b.blob.text();
+ const re=getChapterPattern();
+ currentTOC=[];
+ let match;
+
+ while((match=re.exec(text))!==null){
+  currentTOC.push({
+   title:match[0].trim(),
+   position:match.index
+  });
+ }
+
+ renderTOC();
+ document.getElementById("tocPanel").style.display="block";
+}
+
+function renderTOC(){
+ const list=document.getElementById("tocList");
+ list.innerHTML=currentTOC.map((c,i)=>
+  `<button class="toc-item" onclick="jumpToChapter(${i})">${escapeHTML(c.title)}</button>`
+ ).join("");
+
+ if(!currentTOC.length){
+  list.textContent="Chưa tìm thấy tiêu đề chương phù hợp.";
+ }
+ renderBookmarks();
+}
+
+function filterTOC(){
+ const q=document.getElementById("tocSearch").value.toLowerCase();
+ const list=document.getElementById("tocList");
+ list.innerHTML=currentTOC
+  .map((c,i)=>({...c,i}))
+  .filter(c=>c.title.toLowerCase().includes(q))
+  .map(c=>`<button class="toc-item" onclick="jumpToChapter(${c.i})">${escapeHTML(c.title)}</button>`)
+  .join("");
+}
+
+function jumpToChapter(index){
+ const b=books.find(x=>x.id===currentBookId);
+ const chapter=currentTOC[index];
+ if(!b||!chapter)return;
+
+ const area=document.getElementById("reading");
+ const node=area.firstChild;
+ if(!node||node.nodeType!==3)return;
+
+ const range=document.createRange();
+ range.setStart(node,Math.min(chapter.position,node.length));
+ range.collapse(true);
+
+ const reader=document.getElementById("reader");
+ const top=range.getBoundingClientRect().top-
+  reader.getBoundingClientRect().top+reader.scrollTop;
+
+ reader.scrollTop=top;
+ closeTOC();
+}
+
+function closeTOC(){
+ document.getElementById("tocPanel").style.display="none";
+}
+
+async function addBookmark(){
+ const b=books.find(x=>x.id===currentBookId);
+ if(!b)return;
+
+ const reader=document.getElementById("reader");
+ const position=reader.scrollTop;
+
+ if(!b.bookmarks)b.bookmarks=[];
+ b.bookmarks.push({
+  position,
+  label:"Vị trí "+(b.bookmarks.length+1),
+  created:Date.now()
+ });
+
+ await saveBook(b);
+ renderBookmarks();
+ alert("Đã lưu dấu trang!");
+}
+
+function renderBookmarks(){
+ const b=books.find(x=>x.id===currentBookId);
+ const list=document.getElementById("bookmarkList");
+ if(!b||!list)return;
+
+ list.innerHTML=(b.bookmarks||[]).map((m,i)=>
+  `<div class="bookmark-item">
+   <button onclick="jumpToBookmark(${i})">${escapeHTML(m.label)}</button>
+   <button onclick="deleteBookmark(${i})">Xóa</button>
+  </div>`
+ ).join("");
+
+ if(!b.bookmarks||!b.bookmarks.length)
+  list.textContent="Chưa có dấu trang.";
+}
+
+function jumpToBookmark(index){
+ const b=books.find(x=>x.id===currentBookId);
+ if(!b||!b.bookmarks[index])return;
+ document.getElementById("reader").scrollTop=
+  b.bookmarks[index].position;
+ closeTOC();
+}
+
+async function deleteBookmark(index){
+ const b=books.find(x=>x.id===currentBookId);
+ if(!b)return;
+ b.bookmarks.splice(index,1);
+ await saveBook(b);
+ renderBookmarks();
+}
+
 async function removeBook(id){
  if(!confirm("Bạn có chắc muốn xóa truyện này?"))return;
  await deleteBook(id);
