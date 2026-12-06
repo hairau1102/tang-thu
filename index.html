@@ -539,84 +539,17 @@ document.getElementById("reader").addEventListener("click",function(e){
   e.target.closest("a")
  )return;
 
-const x=e.clientX;
-const y=e.clientY;
-console.log("Tọa độ:",x,y);
-console.log("Kích thước EPUB:",win.innerWidth,win.innerHeight);
-console.log("Nhấp vào liên kết:",!!e.target.closest("a"));
-const centerX=window.innerWidth*0.2;
-const centerY=window.innerHeight*0.2;
+ const x=e.clientX;
+ const y=e.clientY;
 
- 
+ const centerX=window.innerWidth*0.2;
+ const centerY=window.innerHeight*0.2;
 
  if(
   x>centerX &&
   x<window.innerWidth-centerX &&
   y>centerY &&
   y<window.innerHeight-centerY
-){
-  console.log("ĐANG GỌI HÀM TOGGLE");
-console.log("Toolbar:", document.querySelector(".readerhead"));
-toggleReaderToolbar();
- }
-});
-
-  
-async function openEpub(b){
- const viewer=document.getElementById("epubViewer");
- const area=document.getElementById("reading");
-
- area.style.display="none";
- viewer.style.display="block";
- viewer.innerHTML="";
-
- if(epubRendition){
-  epubRendition.destroy();
-  epubRendition=null;
- }
-
- if(epubBook){
-  epubBook.destroy();
-  epubBook=null;
- }
-
- try{
- if(typeof window.JSZip==="undefined"){
-  throw new Error("JSZip chưa được tải");
- }
-
- if(typeof window.ePub!=="function"){
-  throw new Error("Thư viện EPUB chưa được tải");
- }
-
- epubBook=window.ePub(await b.blob.arrayBuffer());
-
-  epubRendition=epubBook.renderTo(viewer,{
-   width:"100%",
-   height:viewer.clientHeight,
-   flow:"scrolled-doc",
-   spread:"none"
-  });
-   epubRendition.hooks.content.register(contents=>{
-
- const doc=contents.document;
- const win=doc.defaultView;
-
- doc.querySelectorAll("p.calibre10").forEach(p=>{
-  p.style.textAlign="center";
-  p.style.marginLeft="0";
- });
-
-doc.addEventListener("click",e=>{
-
- const x=e.clientX;
- const y=e.clientY;
-
- if(
-  x>win.innerWidth*0.2 &&
-  x<win.innerWidth*0.8 &&
-  y>win.innerHeight*0.2 &&
-  y<win.innerHeight*0.8
  ){
   toggleReaderToolbar();
  }
