@@ -35,7 +35,8 @@ jobs:
             "private": true,
             "dependencies": {
               "@capacitor/core": "^7.0.0",
-              "@capacitor/android": "^7.0.0"
+              "@capacitor/android": "^7.0.0",
+              "epubjs": "^0.3.93"
             },
             "devDependencies": {
               "@capacitor/cli": "^7.0.0"
@@ -53,8 +54,8 @@ jobs:
 
           npm install --no-audit --no-fund
           
-       - name: Chuan bi ung dung
-         run: |
+      - name: Chuan bi ung dung
+        run: |
           mkdir -p www
           cp index.html www/index.html
           cp node_modules/epubjs/dist/epub.min.js www/epub.min.js
