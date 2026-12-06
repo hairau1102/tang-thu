@@ -503,8 +503,7 @@ async function removeBook(id){
  await deleteBook(id);
  renderBooks();
 }
-function closeReader(){
- async function closeReader(){
+async function closeReader(){
  const b=books.find(x=>x.id===currentBookId);
 
  if(b&&b.type==="txt"){
