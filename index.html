@@ -566,7 +566,19 @@ async function openEpub(b){
  area.style.display="none";
  viewer.style.display="block";
  viewer.innerHTML="";
+viewer.onclick=function(e){
+ const x=e.clientX;
+ const y=e.clientY;
 
+ if(
+  x>window.innerWidth*0.2 &&
+  x<window.innerWidth*0.8 &&
+  y>window.innerHeight*0.2 &&
+  y<window.innerHeight*0.8
+ ){
+  toggleReaderToolbar();
+ }
+};
  if(epubRendition){
   epubRendition.destroy();
   epubRendition=null;
@@ -603,22 +615,6 @@ async function openEpub(b){
    doc.querySelectorAll("p.calibre10").forEach(p=>{
     p.style.textAlign="center";
     p.style.marginLeft="0";
-   });
-
-   doc.addEventListener("click",e=>{
-
-    const x=e.clientX;
-    const y=e.clientY;
-
-    if(
-     x>win.innerWidth*0.2 &&
-     x<win.innerWidth*0.8 &&
-     y>win.innerHeight*0.2 &&
-     y<win.innerHeight*0.8
-    ){
-    toggleReaderToolbar();
-    }
-
    });
 
   });
