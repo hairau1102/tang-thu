@@ -66,19 +66,63 @@ color:var(--muted);font-size:12px}
  z-index:5;
  overflow:auto;
 }
+
 .readerhead{
- position:sticky;
- top:0;
- background:var(--panel);
- padding:6px 8px;
- padding-top:calc(6px + env(safe-area-inset-top, 0px));
- display:flex;
- justify-content:flex-start;
- align-items:center;
- flex-wrap:wrap;
- border-bottom:1px solid var(--line);
- gap:5px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:var(--panel);
+  padding:6px 8px;
+  padding-top:calc(6px + env(safe-area-inset-top, 0px));
+  display:flex;
+  justify-content:flex-start;
+  align-items:center;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  gap:5px;
+  transition:transform .2s ease, opacity .2s ease;
 }
+
+.readerhead.hidden{
+  transform:translateY(-120%);
+  opacity:0;
+  pointer-events:none;
+}
+
+#themePanel{
+  position:fixed;
+  z-index:200;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:calc(100% - 40px);
+  max-width:340px;
+  padding:20px;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 10px 40px rgba(0,0,0,.45);
+}
+
+#themePanel strong{
+  display:block;
+  margin-bottom:12px;
+}
+
+#themePanel div{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+#themePanel button{
+  flex:1 1 40%;
+  min-height:42px;
+  border-radius:8px;
+  border:1px solid var(--line);
+}
+
 
 .readerhead button{
  padding:6px 9px;
@@ -312,6 +356,10 @@ function escapeHTML(s){
  }[c]));
 }
 async function openBook(id){
+  
+document.querySelector(".readerhead").classList.remove("hidden");
+document.getElementById("themePanel").style.display="none";
+
  const b=books.find(x=>x.id===id);
  if(!b)return;
   currentBookId=id;
@@ -363,6 +411,41 @@ if(b.type!=="txt"){
    },500);
   };
 }
+  
+function toggleReaderToolbar(){
+ const toolbar=document.querySelector(".readerhead");
+ if(!toolbar)return;
+
+ toolbar.classList.toggle("hidden");
+}
+
+document.getElementById("reader").addEventListener("click",function(e){
+
+ if(
+  e.target.closest(".readerhead") ||
+  e.target.closest("#themePanel") ||
+  e.target.closest("button") ||
+  e.target.closest("input") ||
+  e.target.closest("a")
+ )return;
+
+ const rect=this.getBoundingClientRect();
+ const x=e.clientX-rect.left;
+ const y=e.clientY-rect.top;
+
+ const centerX=rect.width/3;
+ const centerY=rect.height/3;
+
+ if(
+  x>centerX &&
+  x<rect.width-centerX &&
+  y>centerY &&
+  y<rect.height-centerY
+ ){
+  toggleReaderToolbar();
+ }
+});
+
   
 async function openEpub(b){
  const viewer=document.getElementById("epubViewer");
@@ -744,15 +827,24 @@ function changeFont(n){
   epubRendition.themes.fontSize(fontSize+"px");
  }
 }
-  function showThemePanel(){
+  
+function showThemePanel(){
  const panel=document.getElementById("themePanel");
- panel.style.display=panel.style.display==="none"?"block":"none";
+
+ panel.style.display=
+  panel.style.display==="block"?"none":"block";
 }
+
+
 
 function setReadingTheme(bg,color){
  document.getElementById("bgColor").value=bg;
  document.getElementById("textColor").value=color;
  applyCustomTheme();
+
+ document.getElementById("themePanel").style.display="none";
+}
+
 }
 
 function applyCustomTheme(){
