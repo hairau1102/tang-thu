@@ -239,15 +239,22 @@ font-family:Arial,sans-serif;
 </main>
 
 <div id="reader">
- <div class="readerhead">
-  <button onclick="closeReader()">← Thư viện</button>
-<strong id="readerTitle">Đang đọc</strong>
-<button onclick="showTOC()">Mục lục</button>
-<button onclick="addBookmark()">🔖 Đánh dấu</button>
-<button onclick="changeFont(-1)">A−</button>
-<button onclick="changeFont(1)">A+</button>
-<button onclick="showThemePanel()">🎨 Màu đọc</button>
- </div>
+ 
+<div class="readerhead">
+  <div class="reader-toolbar-top">
+    <button onclick="closeReader()">← Thư viện</button>
+    <strong id="readerTitle">Đang đọc</strong>
+    <button onclick="showTOC()">☷ Mục lục</button>
+  </div>
+
+  <div class="reader-toolbar-bottom">
+    <button onclick="addBookmark()">🔖 Đánh dấu</button>
+    <button onclick="changeFont(-1)">A−</button>
+    <button onclick="changeFont(1)">A+</button>
+    <button onclick="showThemePanel()">🎨 Màu đọc</button>
+  </div>
+</div>
+
 <div id="themePanel" style="display:none;padding:15px;background:var(--panel);color:var(--text);">
  <strong>🎨 Chọn giao diện đọc</strong>
 
