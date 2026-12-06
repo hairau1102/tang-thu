@@ -361,9 +361,31 @@ epubRendition.on("relocated", async (location)=>{
  await saveBook(book);
 });
 
-const firstChapter=epubBook.spine.items.find(item=>
- !/titlepage|cover/i.test(item.href)
-)?.href || epubBook.spine.items[0]?.href;
+let firstChapter=null;
+
+for(const item of epubBook.spine.items){
+ const href=item.href;
+ if(!href || /titlepage|cover|nav|toc/i.test(href))continue;
+
+ const doc=await epubBook.load(href);
+ const content=(doc.body?.innerText || doc.body?.textContent || "")
+  .replace(/\s+/g," ").trim();
+
+ if(content.length>=200){
+  firstChapter=href;
+  break;
+ }
+}
+
+if(!firstChapter){
+ firstChapter=epubBook.spine.items[0]?.href;
+}
+
+if(!b.epubStartFixed){
+ b.epubCfi=null;
+ b.epubStartFixed=true;
+ await saveBook(b);
+}
 
 await epubRendition.display(b.epubCfi || firstChapter);
  }catch(error){
