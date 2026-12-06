@@ -519,7 +519,7 @@ if(b.type!=="txt"){
   };
 }
   
-function toggleReaderToolbar(){
+let currentTOC=[];
  const toolbar=document.querySelector(".readerhead");
  const reader=document.getElementById("reader");
  if(!toolbar || !reader)return;
@@ -556,44 +556,109 @@ document.getElementById("reader").addEventListener("click",function(e){
 
 });
 
-});
+
+async function openEpub(b){
+ const viewer=document.getElementById("epubViewer");
+ const area=document.getElementById("reading");
+
+ area.style.display="none";
+ viewer.style.display="block";
+ viewer.innerHTML="";
+
+ if(epubRendition){
+  epubRendition.destroy();
+  epubRendition=null;
+ }
+
+ if(epubBook){
+  epubBook.destroy();
+  epubBook=null;
+ }
+
+ try{
+  if(typeof window.JSZip==="undefined"){
+   throw new Error("JSZip chưa được tải");
+  }
+
+  if(typeof window.ePub!=="function"){
+   throw new Error("Thư viện EPUB chưa được tải");
+  }
+
+  epubBook=window.ePub(await b.blob.arrayBuffer());
+
+  epubRendition=epubBook.renderTo(viewer,{
+   width:"100%",
+   height:viewer.clientHeight,
+   flow:"scrolled-doc",
+   spread:"none"
+  });
+
+  epubRendition.hooks.content.register(contents=>{
+
+   const doc=contents.document;
+   const win=doc.defaultView;
+
+   doc.querySelectorAll("p.calibre10").forEach(p=>{
+    p.style.textAlign="center";
+    p.style.marginLeft="0";
+   });
+
+   doc.addEventListener("click",e=>{
+
+    const x=e.clientX;
+    const y=e.clientY;
+
+    if(
+     x>win.innerWidth*0.2 &&
+     x<win.innerWidth*0.8 &&
+     y>win.innerHeight*0.2 &&
+     y<win.innerHeight*0.8
+    ){
+     toggleReaderToolbar();
+    }
+
+   });
+
+  });
 
   await epubBook.ready;
 
-epubRendition.on("relocated", async (location)=>{
- const book=books.find(x=>x.id===currentBookId);
- if(!book)return;
+  epubRendition.on("relocated",async location=>{
+   const book=books.find(x=>x.id===currentBookId);
+   if(!book)return;
 
- book.epubCfi=location.start.cfi;
- await saveBook(book);
-});
-let firstChapter=null;
+   book.epubCfi=location.start.cfi;
+   await saveBook(book);
+  });
 
-for(const item of epubBook.spine.items){
- const href=item.href;
- if(!href || /titlepage|cover|nav|toc/i.test(href))continue;
+  let firstChapter=null;
 
- const doc=await epubBook.load(href);
- const content=(doc.body?.innerText || doc.body?.textContent || "")
-  .replace(/\s+/g," ").trim();
+  for(const item of epubBook.spine.items){
+   const href=item.href;
+   if(!href || /titlepage|cover|nav|toc/i.test(href))continue;
 
- if(content.length>=200){
-  firstChapter=href;
-  break;
- }
-}
+   const doc=await epubBook.load(href);
+   const content=(doc.body?.innerText || doc.body?.textContent || "")
+    .replace(/\s+/g," ").trim();
 
-if(!firstChapter){
- firstChapter=epubBook.spine.items[0]?.href;
-}
+   if(content.length>=200){
+    firstChapter=href;
+    break;
+   }
+  }
 
-if(!b.epubStartFixed){
- b.epubCfi=null;
- b.epubStartFixed=true;
- await saveBook(b);
-}
+  if(!firstChapter){
+   firstChapter=epubBook.spine.items[0]?.href;
+  }
 
-await epubRendition.display(b.epubCfi || firstChapter);
+  if(!b.epubStartFixed){
+   b.epubCfi=null;
+   b.epubStartFixed=true;
+   await saveBook(b);
+  }
+
+  await epubRendition.display(b.epubCfi || firstChapter);
+
  }catch(error){
   viewer.innerHTML=
    '<div style="padding:20px;color:red;">Không thể mở EPUB: '+
@@ -602,6 +667,7 @@ await epubRendition.display(b.epubCfi || firstChapter);
   console.error(error);
  }
 }
+
 
 let currentTOC=[];
   let chapterPages=[];
