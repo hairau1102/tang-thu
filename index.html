@@ -361,7 +361,11 @@ epubRendition.on("relocated", async (location)=>{
  await saveBook(book);
 });
 
-await epubRendition.display(b.epubCfi || undefined);
+const firstChapter=epubBook.spine.items.find(item=>
+ !/titlepage|cover/i.test(item.href)
+)?.href || epubBook.spine.items[0]?.href;
+
+await epubRendition.display(b.epubCfi || firstChapter);
  }catch(error){
   viewer.innerHTML=
    '<div style="padding:20px;color:red;">Không thể mở EPUB: '+
