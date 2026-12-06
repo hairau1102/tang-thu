@@ -320,23 +320,36 @@ function filterTOC(){
 }
 
 function jumpToChapter(index){
- const b=books.find(x=>x.id===currentBookId);
  const chapter=currentTOC[index];
- if(!b||!chapter)return;
+ if(!chapter)return;
 
  const area=document.getElementById("reading");
  const node=area.firstChild;
+
  if(!node||node.nodeType!==3)return;
 
  const range=document.createRange();
- range.setStart(node,Math.min(chapter.position,node.length));
- range.collapse(true);
+ const start=Math.min(chapter.position,node.length);
+ const end=Math.min(start+1,node.length);
 
+ range.setStart(node,start);
+ range.setEnd(node,end);
+
+ const rect=range.getBoundingClientRect();
  const reader=document.getElementById("reader");
- const top=range.getBoundingClientRect().top-
-  reader.getBoundingClientRect().top+reader.scrollTop;
+ const readerHead=document.querySelector(".readerhead");
 
- reader.scrollTop=top;
+ const headerHeight=readerHead.offsetHeight;
+
+ const top=reader.scrollTop+
+  rect.top-reader.getBoundingClientRect().top-
+  headerHeight-10;
+
+ reader.scrollTo({
+  top:Math.max(0,top),
+  behavior:"smooth"
+ });
+
  closeTOC();
 }
 
