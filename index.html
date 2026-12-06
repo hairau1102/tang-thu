@@ -594,10 +594,37 @@ async function openEpub(b){
    spread:"none"
   });
    epubRendition.hooks.content.register(contents=>{
- contents.document.querySelectorAll("p.calibre10").forEach(p=>{
+
+ const doc=contents.document;
+ const win=doc.defaultView;
+
+ doc.querySelectorAll("p.calibre10").forEach(p=>{
   p.style.textAlign="center";
   p.style.marginLeft="0";
  });
+
+ doc.addEventListener("click",e=>{
+
+  if(
+   e.target.closest("a") ||
+   e.target.closest("button") ||
+   e.target.closest("input")
+  )return;
+
+  const x=e.clientX;
+  const y=e.clientY;
+
+  if(
+   x>win.innerWidth*0.2 &&
+   x<win.innerWidth*0.8 &&
+   y>win.innerHeight*0.2 &&
+   y<win.innerHeight*0.8
+  ){
+   toggleReaderToolbar();
+  }
+
+ });
+
 });
 
   await epubBook.ready;
