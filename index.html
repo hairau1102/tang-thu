@@ -541,7 +541,9 @@ document.getElementById("reader").addEventListener("click",function(e){
 
 const x=e.clientX;
 const y=e.clientY;
-
+console.log("Tọa độ:",x,y);
+console.log("Kích thước EPUB:",win.innerWidth,win.innerHeight);
+console.log("Nhấp vào liên kết:",!!e.target.closest("a"));
 const centerX=window.innerWidth*0.2;
 const centerY=window.innerHeight*0.2;
 
