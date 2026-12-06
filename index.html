@@ -313,6 +313,45 @@ if(b.type!=="txt"){
   };
 }
   
+async function openEpub(b){
+ const viewer=document.getElementById("epubViewer");
+ const area=document.getElementById("reading");
+
+ area.style.display="none";
+ viewer.style.display="block";
+ viewer.innerHTML="";
+
+ if(epubRendition){
+  epubRendition.destroy();
+  epubRendition=null;
+ }
+
+ if(epubBook){
+  epubBook.destroy();
+  epubBook=null;
+ }
+
+ try{
+  epubBook=window.ePub(b.blob);
+
+  epubRendition=epubBook.renderTo(viewer,{
+   width:"100%",
+   height:"100%",
+   flow:"scrolled-doc"
+  });
+
+  await epubBook.ready;
+  await epubRendition.display();
+
+ }catch(error){
+  viewer.innerHTML=
+   '<div style="padding:20px;color:red;">Không thể mở EPUB: '+
+   String(error)+
+   '</div>';
+  console.error(error);
+ }
+}
+
 let currentTOC=[];
   let chapterPages=[];
 let currentChapterIndex=0;
