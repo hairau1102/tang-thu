@@ -472,8 +472,11 @@ document.getElementById("themePanel").style.display="none";
   currentBookId=id;
  document.getElementById("reader").style.display="block";
  document.getElementById("readerTitle").textContent=b.name;
- const area=document.getElementById("reading");
- area.innerHTML="";
+const area=document.getElementById("reading");
+area.innerHTML="";
+area.style.display="block";
+document.getElementById("epubViewer").style.display="none";
+document.getElementById("epubViewer").innerHTML="";
  if(b.type==="txt"){
   const text=await b.blob.text();
 
@@ -519,13 +522,12 @@ if(b.type!=="txt"){
   };
 }
   
-let currentTOC=[];
+function toggleReaderToolbar(){
  const toolbar=document.querySelector(".readerhead");
  const reader=document.getElementById("reader");
  if(!toolbar || !reader)return;
 
  const isHidden=toolbar.classList.toggle("hidden");
-
  reader.classList.toggle("toolbar-hidden",isHidden);
 }
 
