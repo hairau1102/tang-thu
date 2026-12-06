@@ -608,8 +608,19 @@ async function openEpub(b){
  });
 
 doc.addEventListener("click",e=>{
-  console.log("EPUB CLICK ĐÃ NHẬN");
+
+ const x=e.clientX;
+ const y=e.clientY;
+
+ if(
+  x>win.innerWidth*0.2 &&
+  x<win.innerWidth*0.8 &&
+  y>win.innerHeight*0.2 &&
+  y<win.innerHeight*0.8
+ ){
   toggleReaderToolbar();
+ }
+
 });
 
 });
