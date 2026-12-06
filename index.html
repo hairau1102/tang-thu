@@ -178,7 +178,8 @@ max-width:750px;margin:auto;gap:10px;justify-content:space-between;">
 <script>
 const DB_NAME="TangThuDB";
 let db, fontSize=19, books=[], currentBookId=null, savePositionTimer=null;
-
+let epubBook=null;
+let epubRendition=null;
 function openDB(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(DB_NAME,1);
