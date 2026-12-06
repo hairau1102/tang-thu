@@ -334,7 +334,15 @@ async function openEpub(b){
  }
 
  try{
-  epubBook=window.ePub(await b.blob.arrayBuffer());
+ if(typeof window.JSZip==="undefined"){
+  throw new Error("JSZip chưa được tải");
+ }
+
+ if(typeof window.ePub!=="function"){
+  throw new Error("Thư viện EPUB chưa được tải");
+ }
+
+ epubBook=window.ePub(await b.blob.arrayBuffer());
 
   epubRendition=epubBook.renderTo(viewer,{
    width:"100%",
