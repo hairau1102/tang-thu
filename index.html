@@ -152,9 +152,30 @@ font-family:Arial,sans-serif;
 <button onclick="addBookmark()">🔖 Đánh dấu</button>
 <button onclick="changeFont(-1)">A−</button>
 <button onclick="changeFont(1)">A+</button>
+<button onclick="showThemePanel()">🎨 Màu đọc</button>
  </div>
 
    <div id="reading"></div>
+  <div id="themePanel" style="display:none;padding:15px;background:var(--panel);color:var(--text);">
+ <strong>🎨 Chọn giao diện đọc</strong>
+
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+  <button onclick="setReadingTheme('#ffffff','#222222')">Trắng</button>
+  <button onclick="setReadingTheme('#171717','#eeeeee')">Tối</button>
+  <button onclick="setReadingTheme('#f1e5c9','#493923')">Giấy vàng</button>
+  <button onclick="setReadingTheme('#dce8d5','#263b2a')">Xanh dịu</button>
+ </div>
+
+ <div style="margin-top:12px;">
+  <label>Màu nền:</label>
+  <input type="color" id="bgColor" value="#ffffff" onchange="applyCustomTheme()">
+
+  <label>Màu chữ:</label>
+  <input type="color" id="textColor" value="#222222" onchange="applyCustomTheme()">
+ </div>
+
+ <button onclick="showThemePanel()" style="margin-top:12px;">Đóng</button>
+</div>
   <div id="epubViewer" style="display:none;width:100%;height:calc(100% - 60px);overflow:hidden;"></div>
 
 <div id="chapterControls" style="display:none;padding:15px 20px 35px;
@@ -299,6 +320,9 @@ async function openBook(id){
   document.getElementById("chapterControls").style.display="none";
   await openEpub(b);
  }
+  
+  loadReadingTheme();
+  
 const reader=document.getElementById("reader");
 
 if(b.type!=="txt"){
@@ -694,6 +718,51 @@ function changeFont(n){
  if(epubRendition){
   epubRendition.themes.fontSize(fontSize+"px");
  }
+}
+  function showThemePanel(){
+ const panel=document.getElementById("themePanel");
+ panel.style.display=panel.style.display==="none"?"block":"none";
+}
+
+function setReadingTheme(bg,color){
+ document.getElementById("bgColor").value=bg;
+ document.getElementById("textColor").value=color;
+ applyCustomTheme();
+}
+
+function applyCustomTheme(){
+ const bg=document.getElementById("bgColor").value;
+ const color=document.getElementById("textColor").value;
+
+ document.getElementById("reading").style.backgroundColor=bg;
+ document.getElementById("reading").style.color=color;
+
+ const viewer=document.getElementById("epubViewer");
+ viewer.style.backgroundColor=bg;
+
+ if(epubRendition){
+  epubRendition.themes.default({
+   "body":{
+    "background":bg+" !important",
+    "color":color+" !important"
+   },
+   "p":{
+    "color":color+" !important"
+   }
+  });
+ }
+
+ localStorage.setItem("tangthu-bg",bg);
+ localStorage.setItem("tangthu-text",color);
+}
+
+function loadReadingTheme(){
+ const bg=localStorage.getItem("tangthu-bg")||"#ffffff";
+ const color=localStorage.getItem("tangthu-text")||"#222222";
+
+ document.getElementById("bgColor").value=bg;
+ document.getElementById("textColor").value=color;
+ applyCustomTheme();
 }
 function toggleTheme(){
  document.body.classList.toggle("light");
