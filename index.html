@@ -133,7 +133,15 @@ white-space:pre-wrap;overflow-wrap:anywhere}
 <button onclick="addBookmark()">🔖 Đánh dấu</button>
 <button onclick="changeFont(1)">A+</button>
  </div>
- <div id="reading"></div>
+
+  <div id="reading"></div>
+
+<div id="chapterControls" style="display:none;padding:15px 20px 35px;
+max-width:750px;margin:auto;gap:10px;justify-content:space-between;">
+ <button onclick="previousChapter()">← Chương trước</button>
+ <span id="chapterNumber" style="align-self:center;color:var(--muted)"></span>
+ <button onclick="nextChapter()">Chương tiếp →</button>
+</div>
 </div>
 <div id="tocPanel" class="toc-panel">
   <button onclick="closeTOC()">← Quay lại</button>
@@ -243,11 +251,23 @@ async function openBook(id){
  document.getElementById("readerTitle").textContent=b.name;
  const area=document.getElementById("reading");
  area.innerHTML="";
- if(b.type==="txt"||b.type==="html"||b.type==="htm"){
+ if(b.type==="txt"){
   const text=await b.blob.text();
-  if(b.type==="txt")area.textContent=text;
-  else area.innerHTML=text;
- }else if(b.type==="pdf"){
+
+  chapterPages=splitChapters(text);
+
+  currentChapterIndex=Math.min(
+   b.currentChapterIndex||0,
+   chapterPages.length-1
+  );
+
+  renderChapter();
+
+}else if(b.type==="html"||b.type==="htm"){
+  const text=await b.blob.text();
+  area.innerHTML=text;
+  document.getElementById("chapterControls").style.display="none";
+}else if(b.type==="pdf"){
   const url=URL.createObjectURL(b.blob);
   area.innerHTML="";
   const frame=document.createElement("iframe");
@@ -255,8 +275,14 @@ async function openBook(id){
   area.appendChild(frame);
  }else if(b.type==="epub"){
   area.innerHTML='<div class="epubbox">EPUB đã được lưu trong thư viện. Trình đọc EPUB sẽ được tích hợp ở bước tiếp theo.</div>';
- }  const reader=document.getElementById("reader");
-  reader.scrollTop=b.readPosition||0;
+ }
+const reader=document.getElementById("reader");
+
+if(b.type!=="txt"){
+ reader.scrollTop=b.readPosition||0;
+}else{
+ reader.scrollTop=0;
+}
   reader.onscroll=()=>{
    clearTimeout(savePositionTimer);
    savePositionTimer=setTimeout(async()=>{
@@ -267,31 +293,121 @@ async function openBook(id){
 }
   
 let currentTOC=[];
+  let chapterPages=[];
+let currentChapterIndex=0;
+
+function splitChapters(text){
+ const re=/^[ \t　]*((?:CHƯƠNG|Chương|chương|CHUONG|Chuong)\s+[0-9０-９IVXLCDM一二三四五六七八九十百千]+.*)$/gim;
+
+ const matches=[...text.matchAll(re)];
+ const result=[];
+
+ if(!matches.length){
+  return [{title:"Toàn bộ truyện",content:text}];
+ }
+
+ if(matches[0].index>0){
+  const intro=text.slice(0,matches[0].index).trim();
+  if(intro)result.push({title:"Mở đầu",content:intro});
+ }
+
+ for(let i=0;i<matches.length;i++){
+  const start=matches[i].index;
+  const end=i+1<matches.length?matches[i+1].index:text.length;
+
+  result.push({
+   title:matches[i][1].trim(),
+   content:text.slice(start+matches[i][0].length,end).trim()
+  });
+ }
+  function renderChapter(){
+ const chapter=chapterPages[currentChapterIndex];
+ if(!chapter)return;
+
+ const area=document.getElementById("reading");
+
+ area.innerHTML=
+  '<div style="text-align:center;color:var(--accent);font-size:22px;margin-bottom:25px;font-weight:bold;">'+
+  escapeHTML(chapter.title)+
+  '</div>'+
+  '<div>'+escapeHTML(chapter.content)+'</div>';
+
+ document.getElementById("chapterControls").style.display="flex";
+
+ document.getElementById("chapterNumber").textContent=
+  (currentChapterIndex+1)+" / "+chapterPages.length;
+
+ document.getElementById("reader").scrollTop=0;
+
+ const b=books.find(x=>x.id===currentBookId);
+ if(b){
+  b.currentChapterIndex=currentChapterIndex;
+  saveBook(b);
+ }
+}
+
+function previousChapter(){
+ if(currentChapterIndex>0){
+  currentChapterIndex--;
+  renderChapter();
+ }
+}
+
+function nextChapter(){
+ if(currentChapterIndex<chapterPages.length-1){
+  currentChapterIndex++;
+  renderChapter();
+ }
+}
+  let touchStartX=0;
+let touchStartY=0;
+
+const readingArea=document.getElementById("reading");
+
+readingArea.addEventListener("touchstart",function(e){
+ touchStartX=e.changedTouches[0].screenX;
+ touchStartY=e.changedTouches[0].screenY;
+},{passive:true});
+
+readingArea.addEventListener("touchend",function(e){
+ const endX=e.changedTouches[0].screenX;
+ const endY=e.changedTouches[0].screenY;
+
+ const diffX=endX-touchStartX;
+ const diffY=endY-touchStartY;
+
+ if(Math.abs(diffX)>70&&Math.abs(diffX)>Math.abs(diffY)*1.3){
+  if(diffX<0){
+   nextChapter();
+  }else{
+   previousChapter();
+  }
+ }
+},{passive:true});
+
+ return result;
+}
 
 function getChapterPattern(){
  return /^(?:\s*(?:Quyển|卷)\s*[\d０-９IVXLCDM]+.*|[\s　]*(?:Chương|章|第)\s*[\d０-９IVXLCDM一二三四五六七八九十百千]+.*|[\s　]*第[\d０-９一二三四五六七八九十百千]+章.*)$/gim;
 }
 
 async function showTOC(){
- const b=books.find(x=>x.id===currentBookId);
- if(!b)return;
+  const b=books.find(x=>x.id===currentBookId);
+if(!b)return;
 
- if(b.type!=="txt"){
-  alert("Mục lục tự động hiện hỗ trợ truyện TXT.");
-  return;
- }
+if(b.type!=="txt"){
+ alert("Mục lục tự động hiện hỗ trợ truyện TXT.");
+ return;
+}
+const text=await b.blob.text();
 
- const text=await b.blob.text();
- const re=getChapterPattern();
- currentTOC=[];
- let match;
+chapterPages=splitChapters(text);
 
- while((match=re.exec(text))!==null){
-  currentTOC.push({
-   title:match[0].trim(),
-   position:match.index
-  });
- }
+currentTOC=chapterPages.map((chapter,index)=>({
+ title:chapter.title,
+ position:index
+}));
 
  renderTOC();
  document.getElementById("tocPanel").style.display="block";
@@ -320,36 +436,10 @@ function filterTOC(){
 }
 
 function jumpToChapter(index){
- const chapter=currentTOC[index];
- if(!chapter)return;
+ if(index<0||index>=chapterPages.length)return;
 
- const area=document.getElementById("reading");
- const node=area.firstChild;
-
- if(!node||node.nodeType!==3)return;
-
- const range=document.createRange();
- const start=Math.min(chapter.position,node.length);
- const end=Math.min(start+1,node.length);
-
- range.setStart(node,start);
- range.setEnd(node,end);
-
- const rect=range.getBoundingClientRect();
- const reader=document.getElementById("reader");
- const readerHead=document.querySelector(".readerhead");
-
- const headerHeight=readerHead.offsetHeight;
-
- const top=reader.scrollTop+
-  rect.top-reader.getBoundingClientRect().top-
-  headerHeight-10;
-
- reader.scrollTo({
-  top:Math.max(0,top),
-  behavior:"smooth"
- });
-
+ currentChapterIndex=index;
+ renderChapter();
  closeTOC();
 }
 
@@ -414,7 +504,16 @@ async function removeBook(id){
  renderBooks();
 }
 function closeReader(){
+ async function closeReader(){
+ const b=books.find(x=>x.id===currentBookId);
+
+ if(b&&b.type==="txt"){
+  b.currentChapterIndex=currentChapterIndex;
+  await saveBook(b);
+ }
+
  document.getElementById("reader").style.display="none";
+ document.getElementById("chapterControls").style.display="none";
 }
 function changeFont(n){
  fontSize=Math.max(14,Math.min(32,fontSize+n));
