@@ -152,6 +152,35 @@ color:var(--muted);font-size:12px}
 .readerhead button:active{
   background:rgba(255,255,255,.16);
   transform:scale(.94);
+}.reader-toolbar-top,
+.reader-toolbar-bottom{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+}
+
+.reader-toolbar-top{
+  justify-content:space-between;
+}
+
+.reader-toolbar-top #readerTitle{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:center;
+  font-size:14px;
+}
+
+.reader-toolbar-bottom{
+  justify-content:center;
+}
+
+.reader-toolbar-bottom button{
+  flex:1;
+  min-width:0;
 }
 
 
