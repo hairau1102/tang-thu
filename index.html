@@ -304,25 +304,49 @@ function deleteBook(id){
   req.onerror=()=>reject(req.error);
  });
 }
+
 async function importFiles(files){
- for(const file of files){
-  const ext=file.name.split(".").pop().toLowerCase();
-  if(!["txt","html","htm","pdf","epub"].includes(ext))continue;
-  const id=Date.now()+"-"+Math.random().toString(36).slice(2);
-  await saveBook({
-   id,name:file.name.replace(/\.[^.]+$/,""),
-   type:ext,blob:file,added:Date.now()
-  });
+ try{
+  if(!files || files.length===0){
+   alert("Chưa chọn file nào!");
+   return;
+  }
+
+  let count=0;
+
+  for(const file of files){
+   const ext=file.name.split(".").pop().toLowerCase();
+
+   if(!["txt","html","htm","pdf","epub"].includes(ext)){
+    continue;
+   }
+
+   const id=Date.now()+"-"+Math.random().toString(36).slice(2);
+
+   await saveBook({
+    id,
+    name:file.name.replace(/\.[^.]+$/,""),
+    type:ext,
+    blob:file,
+    added:Date.now()
+   });
+
+   count++;
+  }
+
+  await renderBooks();
+
+  alert("Đã nhập thành công "+count+" truyện!");
+
+ }catch(error){
+  alert(
+   "LỖI KHI NHẬP TRUYỆN:\n"+
+   (error.name||"Error")+"\n"+
+   (error.message||error)
+  );
  }
- await renderBooks();
- alert("Đã nhập truyện vào Tàng Thư!");
 }
-document.getElementById("file").onchange=e=>{
- importFiles(e.target.files);e.target.value="";
-};
-document.getElementById("folder").onchange=e=>{
- importFiles(e.target.files);e.target.value="";
-};
+
 
 async function renderBooks(){
  books=await allBooks();
