@@ -565,6 +565,7 @@ async function removeBook(id){
  await deleteBook(id);
  renderBooks();
 }
+
 async function closeReader(){
  const b=books.find(x=>x.id===currentBookId);
 
@@ -573,9 +574,24 @@ async function closeReader(){
   await saveBook(b);
  }
 
+ if(epubRendition){
+  epubRendition.destroy();
+  epubRendition=null;
+ }
+
+ if(epubBook){
+  epubBook.destroy();
+  epubBook=null;
+ }
+
+ document.getElementById("epubViewer").style.display="none";
+ document.getElementById("epubViewer").innerHTML="";
+ document.getElementById("reading").style.display="block";
+
  document.getElementById("reader").style.display="none";
  document.getElementById("chapterControls").style.display="none";
 }
+
 function changeFont(n){
  fontSize=Math.max(14,Math.min(32,fontSize+n));
  document.getElementById("reading").style.fontSize=fontSize+"px";
