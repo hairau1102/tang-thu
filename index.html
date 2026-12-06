@@ -70,14 +70,20 @@ color:var(--muted);font-size:12px}
  position:sticky;
  top:0;
  background:var(--panel);
- padding:12px;
- padding-top:calc(12px + env(safe-area-inset-top, 0px));
+ padding:6px 8px;
+ padding-top:calc(6px + env(safe-area-inset-top, 0px));
  display:flex;
- justify-content:space-between;
+ justify-content:flex-start;
  align-items:center;
  flex-wrap:wrap;
  border-bottom:1px solid var(--line);
- gap:8px;
+ gap:5px;
+}
+
+.readerhead button{
+ padding:6px 9px;
+ font-size:12px;
+ border-radius:8px;
 }
 
 #reading{
