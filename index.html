@@ -342,8 +342,16 @@ async function openEpub(b){
   });
 
   await epubBook.ready;
-  await epubRendition.display();
 
+epubRendition.on("relocated", async (location)=>{
+ const book=books.find(x=>x.id===currentBookId);
+ if(!book)return;
+
+ book.epubCfi=location.start.cfi;
+ await saveBook(book);
+});
+
+await epubRendition.display(b.epubCfi || undefined);
  }catch(error){
   viewer.innerHTML=
    '<div style="padding:20px;color:red;">Không thể mở EPUB: '+
@@ -454,38 +462,82 @@ function getChapterPattern(){
  return /^(?:\s*(?:Quyển|卷)\s*[\d０-９IVXLCDM]+.*|[\s　]*(?:Chương|章|第)\s*[\d０-９IVXLCDM一二三四五六七八九十百千]+.*|[\s　]*第[\d０-９一二三四五六七八九十百千]+章.*)$/gim;
 }
 
+
 async function showTOC(){
-  const b=books.find(x=>x.id===currentBookId);
-if(!b)return;
+ const b=books.find(x=>x.id===currentBookId);
+ if(!b)return;
 
-if(b.type!=="txt"){
- alert("Mục lục tự động hiện hỗ trợ truyện TXT.");
- return;
-}
-const text=await b.blob.text();
+ if(b.type==="epub"){
+  if(!epubBook)return;
 
-chapterPages=splitChapters(text);
+  await epubBook.ready;
 
-currentTOC=chapterPages.map((chapter,index)=>({
- title:chapter.title,
- position:index
-}));
+  const toc=epubBook.navigation.toc||[];
+
+  currentTOC=toc.map(item=>({
+   title:item.label.trim(),
+   href:item.href
+  }));
+
+  renderTOC();
+  document.getElementById("tocPanel").style.display="block";
+  return;
+ }
+
+ if(b.type!=="txt"){
+  alert("Mục lục hiện chỉ hỗ trợ TXT và EPUB.");
+  return;
+ }
+
+ const text=await b.blob.text();
+
+ chapterPages=splitChapters(text);
+
+ currentTOC=chapterPages.map((chapter,index)=>({
+  title:chapter.title,
+  position:index
+ }));
 
  renderTOC();
  document.getElementById("tocPanel").style.display="block";
 }
 
+
+
 function renderTOC(){
  const list=document.getElementById("tocList");
- list.innerHTML=currentTOC.map((c,i)=>
-  `<button class="toc-item" onclick="jumpToChapter(${i})">${escapeHTML(c.title)}</button>`
- ).join("");
+ list.innerHTML="";
+
+ currentTOC.forEach((c,i)=>{
+  const button=document.createElement("button");
+  button.className="toc-item";
+  button.textContent=c.title;
+
+  button.onclick=()=>{
+   if(c.href){
+    jumpToEpubChapter(c.href);
+   }else{
+    jumpToChapter(i);
+   }
+  };
+
+  list.appendChild(button);
+ });
 
  if(!currentTOC.length){
   list.textContent="Chưa tìm thấy tiêu đề chương phù hợp.";
  }
+
  renderBookmarks();
 }
+
+async function jumpToEpubChapter(href){
+ if(!epubRendition)return;
+
+ await epubRendition.display(href);
+ closeTOC();
+}
+
 
 function filterTOC(){
  const q=document.getElementById("tocSearch").value.toLowerCase();
@@ -594,7 +646,12 @@ async function closeReader(){
 
 function changeFont(n){
  fontSize=Math.max(14,Math.min(32,fontSize+n));
+
  document.getElementById("reading").style.fontSize=fontSize+"px";
+
+ if(epubRendition){
+  epubRendition.themes.fontSize(fontSize+"px");
+ }
 }
 function toggleTheme(){
  document.body.classList.toggle("light");
