@@ -334,7 +334,7 @@ async function openEpub(b){
  }
 
  try{
-  epubBook=window.ePub(b.blob);
+  epubBook=window.ePub(await b.blob.arrayBuffer());
 
   epubRendition=epubBook.renderTo(viewer,{
    width:"100%",
