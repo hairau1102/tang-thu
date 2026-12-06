@@ -69,7 +69,7 @@ color:var(--muted);font-size:12px}
 
 
 .readerhead{
-  position:absolute;
+position:fixed;
 top:0;
 left:0;
 right:0;
@@ -539,19 +539,20 @@ document.getElementById("reader").addEventListener("click",function(e){
   e.target.closest("a")
  )return;
 
- const rect=this.getBoundingClientRect();
- const x=e.clientX-rect.left;
- const y=e.clientY-rect.top;
+const x=e.clientX;
+const y=e.clientY;
 
- const centerX=rect.width/3;
- const centerY=rect.height/3;
+const centerX=window.innerWidth/3;
+const centerY=window.innerHeight/3;
+
+ 
 
  if(
   x>centerX &&
-  x<rect.width-centerX &&
+  x<window.innerWidth-centerX &&
   y>centerY &&
-  y<rect.height-centerY
- ){
+  y<window.innerHeight-centerY
+){
   toggleReaderToolbar();
  }
 });
