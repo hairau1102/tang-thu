@@ -52,14 +52,14 @@ jobs:
           EOF
 
           npm install --no-audit --no-fund
-
-           - name: Chuan bi ung dung
-        run: |
+          
+       - name: Chuan bi ung dung
+         run: |
           mkdir -p www
           cp index.html www/index.html
           cp node_modules/epubjs/dist/epub.min.js www/epub.min.js
           npx cap add android
-
+          npx cap sync android
       - name: Bien dich APK
         run: |
           cd android
