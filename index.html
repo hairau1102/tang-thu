@@ -346,6 +346,18 @@ async function importFiles(files){
   );
  }
 }
+document.getElementById("file").onchange=e=>{
+ const files=e.target.files;
+ importFiles(files);
+ e.target.value="";
+};
+
+document.getElementById("folder").onchange=e=>{
+ const files=e.target.files;
+ importFiles(files);
+ e.target.value="";
+};
+
 
 
 async function renderBooks(){
@@ -869,7 +881,7 @@ function setReadingTheme(bg,color){
  document.getElementById("themePanel").style.display="none";
 }
 
-}
+
 
 function applyCustomTheme(){
  const bg=document.getElementById("bgColor").value;
