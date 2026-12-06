@@ -553,7 +553,7 @@ document.getElementById("reader").addEventListener("click",function(e){
   y>centerY &&
   y<window.innerHeight-centerY
  ){
-  toggleReaderToolbar();
+ 
  }
 
 });
@@ -599,15 +599,13 @@ async function openEpub(b){
 
    const doc=contents.document;
    const win=doc.defaultView;
-doc.addEventListener("pointerup",e=>{
- console.log("EPUB TOUCH:",e.clientX,e.clientY);
-});
+
    doc.querySelectorAll("p.calibre10").forEach(p=>{
     p.style.textAlign="center";
     p.style.marginLeft="0";
    });
 
-   doc.addEventListener("pointerup",e=>{
+   doc.addEventListener("click",e=>{
 
     const x=e.clientX;
     const y=e.clientY;
@@ -618,7 +616,7 @@ doc.addEventListener("pointerup",e=>{
      y>win.innerHeight*0.2 &&
      y<win.innerHeight*0.8
     ){
-     toggleReaderToolbar();
+    toggleReaderToolbar();
     }
 
    });
