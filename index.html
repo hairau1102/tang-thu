@@ -350,6 +350,12 @@ async function openEpub(b){
    flow:"scrolled-doc",
    spread:"none"
   });
+   epubRendition.hooks.content.register(contents=>{
+ contents.document.querySelectorAll("p.calibre10").forEach(p=>{
+  p.style.textAlign="center";
+  p.style.marginLeft="0";
+ });
+});
 
   await epubBook.ready;
 
