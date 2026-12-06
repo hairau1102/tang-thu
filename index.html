@@ -295,7 +295,8 @@ async function openBook(id){
   frame.src=url;
   area.appendChild(frame);
  }else if(b.type==="epub"){
-  area.innerHTML='<div class="epubbox">EPUB đã được lưu trong thư viện. Trình đọc EPUB sẽ được tích hợp ở bước tiếp theo.</div>';
+  document.getElementById("chapterControls").style.display="none";
+  await openEpub(b);
  }
 const reader=document.getElementById("reader");
 
