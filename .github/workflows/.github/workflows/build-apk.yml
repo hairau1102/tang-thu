@@ -34,8 +34,9 @@ jobs:
             "version": "1.0.0",
             "private": true,
             "dependencies": {
-              "@capacitor/core": "^7.0.0",
-              "@capacitor/android": "^7.0.0"
+             "@capacitor/core": "^7.0.0",
+"@capacitor/android": "^7.0.0",
+"epubjs": "^0.3.93"
             },
             "devDependencies": {
               "@capacitor/cli": "^7.0.0"
