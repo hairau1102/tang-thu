@@ -135,11 +135,25 @@ color:var(--muted);font-size:12px}
 }
 
 
+
 .readerhead button{
- padding:6px 9px;
- font-size:12px;
- border-radius:8px;
+  padding:8px 12px;
+  font-size:12px;
+  font-weight:500;
+  color:var(--text);
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line);
+  border-radius:12px;
+  min-height:36px;
+  transition:background .18s ease, transform .18s ease;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
+.readerhead button:active{
+  background:rgba(255,255,255,.16);
+  transform:scale(.94);
+}
+
 
 #reading{
  padding:24px 20px 80px;
